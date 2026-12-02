@@ -1,3 +1,7 @@
+use std::collections::{HashMap, HashSet};
+
+use itertools::sorted;
+
 const INPUT: &str = include_str!("../../inputs/day01.txt");
 
 fn main() {
@@ -6,7 +10,20 @@ fn main() {
 }
 
 fn part1(input: &str) -> usize {
-    0
+    let mut counts: HashMap<usize, usize> = HashMap::new();
+
+    for i in input.lines().filter_map(|l| l.trim().parse::<usize>().ok()) {
+        *counts.entry(i).or_insert(0) += 1;
+    }
+
+    let mut sorted: Vec<(usize, usize)> = counts.into_iter().collect();
+    sorted.sort_unstable_by(|a, b| b.1.cmp(&a.1));
+
+    sorted
+        .into_iter()
+        .take(3)
+        .map(|(num, _count)| num)
+        .product()
 }
 
 fn part2(input: &str) -> usize {
