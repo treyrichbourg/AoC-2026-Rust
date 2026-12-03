@@ -1,6 +1,4 @@
-use std::collections::{HashMap, HashSet};
-
-use itertools::{sorted, Itertools};
+use itertools::Itertools;
 
 const INPUT: &str = include_str!("../../inputs/day01.txt");
 
@@ -21,7 +19,14 @@ fn part1(input: &str) -> usize {
 }
 
 fn part2(input: &str) -> usize {
-    0
+    input
+        .lines()
+        .filter_map(|l| l.trim().parse::<usize>().ok())
+        .counts()
+        .into_iter()
+        .k_smallest_by_key(3, |&(_, count)| count)
+        .map(|(num, _)| num)
+        .product()
 }
 
 #[cfg(test)]
@@ -58,6 +63,6 @@ mod tests {
 
     #[test]
     fn test_part2() {
-        assert_eq!(part2(EXAMPLE), 0);
+        assert_eq!(part2(EXAMPLE), 193050);
     }
 }
