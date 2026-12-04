@@ -10,7 +10,7 @@ fn is_tree(t: u8) -> bool {
     }
 }
 
-fn parse_trees(input: &str) -> Vec<(usize, usize)> {
+fn parse_trees(input: &str) -> Vec<(isize, isize)> {
     input
         .trim()
         .lines()
@@ -18,9 +18,13 @@ fn parse_trees(input: &str) -> Vec<(usize, usize)> {
         .flat_map(|(r, line)| {
             line.bytes()
                 .enumerate()
-                .filter_map(move |(c, b)| is_tree(b).then_some((r, c)))
+                .filter_map(move |(c, b)| is_tree(b).then_some((r as isize, c as isize)))
         })
         .collect()
+}
+
+fn distance(c1: (isize, isize), c2: (isize, isize)) -> (isize, isize) {
+    ((c2.0 - c1.0), (c2.1 - c1.1))
 }
 
 fn main() {
@@ -45,13 +49,24 @@ fn part1(input: &str) -> usize {
 }
 
 fn part2(input: &str) -> usize {
-    0
+    let tree_tracka = parse_trees(input);
+    tree_tracka
+        .iter()
+        .array_combinations()
+        .filter(|&[&c1, &c2]| {
+            let (dr, dc) = distance(c1, c2);
+            tree_tracka.binary_search(&(c1.0 + dc, c1.1 - dr)).is_ok()
+                && tree_tracka.binary_search(&(c2.0 + dc, c2.1 - dr)).is_ok()
+        })
+        .count()
+        / 2
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    // part 1
     const EXAMPLE: &str = "\
 #.#.#
 .....
@@ -65,6 +80,22 @@ mod tests {
 #####
 #####";
 
+    // part 2
+    const EXAMPLE_3: &str = "\
+#.###
+.##.#
+##.##
+.#.#.
+.##.#";
+    const EXAMPLE_4: &str = "\
+#######
+#######
+#######
+#######
+#######
+#######
+#######";
+
     #[test]
     fn test_part1() {
         assert_eq!(part1(EXAMPLE), 5);
@@ -73,6 +104,7 @@ mod tests {
 
     #[test]
     fn test_part2() {
-        assert_eq!(part2(EXAMPLE), 0);
+        assert_eq!(part2(EXAMPLE_3), 5);
+        assert_eq!(part2(EXAMPLE_4), 196);
     }
 }
