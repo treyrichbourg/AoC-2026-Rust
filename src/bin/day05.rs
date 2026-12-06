@@ -1,7 +1,6 @@
-use std::{
-    collections::{HashSet, VecDeque},
-    time::{Duration, Instant},
-};
+use std::collections::{HashSet, VecDeque};
+
+use aoc_2026_rust::exec_time;
 
 const INPUT: &str = include_str!("../../inputs/day05.txt");
 
@@ -67,7 +66,12 @@ fn bfs_dis_bish(buttons: &[Button]) -> usize {
 }
 
 fn main() {
-    println!("Part 1: {}", part1(INPUT));
+    let (result, duration) = exec_time!(part1(INPUT));
+    println!("Part 1: {:?}", result);
+    println!("Took: {:?}", duration);
+    let (result, duration) = exec_time!(part2(INPUT));
+    println!("Part 2: {:?}", result);
+    println!("Took: {:?}", duration);
 }
 
 fn part1(input: &str) -> usize {
