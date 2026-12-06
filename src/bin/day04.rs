@@ -24,7 +24,7 @@ fn part1(input: &str) -> usize {
     input
         .trim()
         .lines()
-        .map(|l| min_instructions(&l.as_bytes()))
+        .map(|l| min_instructions(l.as_bytes()))
         .sum()
 }
 
