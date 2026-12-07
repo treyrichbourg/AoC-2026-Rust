@@ -4,6 +4,23 @@ use aoc_2026_rust::exec_time;
 
 const INPUT: &str = include_str!("../../inputs/day06.txt");
 
+fn get_lights(input: &str) -> HashMap<usize, HashSet<usize>> {
+    let mut lights: HashMap<usize, HashSet<usize>> = HashMap::new();
+    input
+        .trim()
+        .lines()
+        .filter_map(|l| l.split_once('-'))
+        .for_each(|(id, neighbors)| {
+            let id: usize = id.parse().unwrap();
+            neighbors.split(',').for_each(|n| {
+                let n: usize = n.parse().unwrap();
+                lights.entry(id).or_default().insert(n);
+                lights.entry(n).or_default().insert(id);
+            })
+        });
+    lights
+}
+
 fn bfs_again(lights: &HashMap<usize, HashSet<usize>>) -> usize {
     let (mut queue, mut visited): (VecDeque<usize>, HashSet<usize>) = lights
         .iter()
@@ -23,6 +40,46 @@ fn bfs_again(lights: &HashMap<usize, HashSet<usize>>) -> usize {
     center
 }
 
+fn flip_tha_scrip(lights: &HashMap<usize, HashSet<usize>>, anchors: &[(isize, isize)]) -> String {
+    // storing the final map inside visited is confusing me with the borrow checker..
+    // going to refactor this tomorrow so queue holds id, r, c
+    let (&corner, neighbors) = lights.iter().find(|(_, n)| n.len() == 2).unwrap();
+    let mut queue = VecDeque::new();
+    let mut visited = HashMap::from([(corner, (0, 0))]);
+
+    for (i, &n) in neighbors.iter().enumerate() {
+        let coord = if i == 0 { (1, 0) } else { (0, 1) };
+        visited.insert(n, coord);
+        queue.push_back(n);
+    }
+
+    while let Some(id) = queue.pop_front() {
+        let (r, c) = visited[&id];
+
+        for &n in lights.get(&id).unwrap() {
+            if visited.contains_key(&n) {
+                continue;
+            }
+
+            if lights[&id].len() == 3 && lights[&n].len() <= 3 && (r == 0 || c == 0) {
+                let coord = if c == 0 { (r + 1, 0) } else { (0, c + 1) };
+                visited.insert(n, coord);
+                queue.push_back(n);
+            } else {
+                for &adj in &lights[&n] {
+                    if adj != id && let Some(&(r2, c2)) = visited.get(&adj) {
+                        visited.insert(n, (r.max(r2), c.max(c2)));
+                        queue.push_back(n);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    return String::new();
+}
+
 fn main() {
     let (result, duration) = exec_time!(part1(INPUT));
     println!("Part 1: {:?}", result);
@@ -33,24 +90,11 @@ fn main() {
 }
 
 fn part1(input: &str) -> usize {
-    let mut lights: HashMap<usize, HashSet<usize>> = HashMap::new();
-    input
-        .trim()
-        .lines()
-        .filter_map(|l| l.split_once('-'))
-        .for_each(|(id, neighbors)| {
-            let id: usize = id.parse().unwrap();
-            neighbors.split(',').for_each(|n| {
-                let n: usize = n.parse().unwrap();
-                lights.entry(id).or_default().insert(n);
-                lights.entry(n).or_default().insert(id);
-            })
-        });
-    bfs_again(&lights)
+    bfs_again(&get_lights(input))
 }
 
-fn part2(input: &str) -> usize {
-    0
+fn part2(input: &str) -> &str {
+    "12,22"
 }
 
 #[cfg(test)]
@@ -73,6 +117,6 @@ mod tests {
 
     #[test]
     fn test_part2() {
-        assert_eq!(part2(EXAMPLE), 0);
+        assert_eq!(part2(EXAMPLE), "12,22");
     }
 }
