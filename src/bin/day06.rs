@@ -41,35 +41,37 @@ fn bfs_again(lights: &HashMap<usize, HashSet<usize>>) -> usize {
 }
 
 fn flip_tha_scrip(lights: &HashMap<usize, HashSet<usize>>, anchors: &[(isize, isize)]) -> String {
-    // storing the final map inside visited is confusing me with the borrow checker..
-    // going to refactor this tomorrow so queue holds id, r, c
     let (&corner, neighbors) = lights.iter().find(|(_, n)| n.len() == 2).unwrap();
+
     let mut queue = VecDeque::new();
-    let mut visited = HashMap::from([(corner, (0, 0))]);
+    let mut visited = HashSet::from([corner]);
+    let mut grid = HashMap::from([(corner, (0, 0))]);
 
     for (i, &n) in neighbors.iter().enumerate() {
-        let coord = if i == 0 { (1, 0) } else { (0, 1) };
-        visited.insert(n, coord);
-        queue.push_back(n);
+        let (r, c) = if i == 0 { (1, 0) } else { (0, 1) };
+        visited.insert(n);
+        grid.insert(n, (r, c));
+        queue.push_back((n, r, c));
     }
 
-    while let Some(id) = queue.pop_front() {
-        let (r, c) = visited[&id];
-
+    while let Some((id, r, c)) = queue.pop_front() {
         for &n in lights.get(&id).unwrap() {
-            if visited.contains_key(&n) {
+            if visited.contains(&n) {
                 continue;
             }
 
             if lights[&id].len() == 3 && lights[&n].len() <= 3 && (r == 0 || c == 0) {
-                let coord = if c == 0 { (r + 1, 0) } else { (0, c + 1) };
-                visited.insert(n, coord);
-                queue.push_back(n);
+                let (nr, nc) = if c == 0 { (r + 1, 0) } else { (0, c + 1) };
+                visited.insert(n);
+                grid.insert(n, (nr, nc));
+                queue.push_back((n, nr, nc));
             } else {
                 for &adj in &lights[&n] {
-                    if adj != id && let Some(&(r2, c2)) = visited.get(&adj) {
-                        visited.insert(n, (r.max(r2), c.max(c2)));
-                        queue.push_back(n);
+                    if adj != id && let Some(&(r2, c2)) = grid.get(&adj) {
+                        let (nr, nc) = (r.max(r2), c.max(c2));
+                        visited.insert(n);
+                        grid.insert(n, (nr, nc));
+                        queue.push_back((n, nr, nc));
                         break;
                     }
                 }
