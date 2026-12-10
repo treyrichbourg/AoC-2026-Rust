@@ -69,7 +69,9 @@ fn build_grid(lights: &HashMap<usize, HashSet<usize>>) -> HashMap<usize, (isize,
                 queue.push_back((n, nr, nc));
             } else {
                 for &adj in &lights[&n] {
-                    if adj != id && let Some(&(r2, c2)) = grid.get(&adj) {
+                    if adj != id
+                        && let Some(&(r2, c2)) = grid.get(&adj)
+                    {
                         let (nr, nc) = (r.max(r2), c.max(c2));
                         visited.insert(n);
                         grid.insert(n, (nr, nc));
@@ -85,11 +87,7 @@ fn build_grid(lights: &HashMap<usize, HashSet<usize>>) -> HashMap<usize, (isize,
 
 fn transform_coord((r, c): (isize, isize), swap: bool, dr: isize, dc: isize) -> (isize, isize) {
     let (r, c) = (r * dr, c * dc);
-    if swap {
-        (c, r)
-    } else {
-        (r, c)
-    }
+    if swap { (c, r) } else { (r, c) }
 }
 
 fn main() {
