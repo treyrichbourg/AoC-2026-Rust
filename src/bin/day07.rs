@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use aoc_2026_rust::exec_time;
 
@@ -59,6 +59,21 @@ fn dfs<'a>(
     coords
 }
 
+fn get_cols<'a>(instructions: &HashMap<&'a str, Instruction<'a>>) -> HashMap<&'a str, usize> {
+    instructions
+        .iter()
+        .flat_map(|(&id, &inst)| match inst {
+            Instruction::Coord(_, _) => vec![id],
+            Instruction::Offset(start, _, _) => vec![id, start],
+            Instruction::Midpoint(a, b) => vec![id, a, b],
+        })
+        .collect::<HashSet<_>>()
+        .into_iter()
+        .enumerate()
+        .map(|(i, id)| (id, i))
+        .collect()
+}
+
 fn main() {
     let (result, duration) = exec_time!(part1(INPUT));
     println!("Part 1: {:?}", result);
@@ -75,28 +90,8 @@ fn part1(input: &str) -> (i64, i64) {
 }
 
 fn part2(input: &str) -> usize {
-    // dfs immediately failed with my part1 solver..
-    // So now iterative dfs walk from starting point with some
-    // loggy boys to figure this out..
     let instructions = parse_input(input);
-    let mut stack = vec!["X"];
-    let mut seen = std::collections::HashSet::new();
-
-    while let Some(curr) = stack.pop() {
-        if !seen.insert(curr) {
-            continue;
-        }
-        match instructions.get(curr) {
-            None => println!("missing: {}", curr),
-            Some(Instruction::Coord(x, y)) => println!("coord {}: ({}, {})", curr, x, y),
-            Some(Instruction::Offset(a, _, _)) => stack.push(a),
-            Some(Instruction::Midpoint(a, b)) => {
-                stack.push(a);
-                stack.push(b);
-            }
-        }
-    }
-    println!("total reachable from X: {}", seen.len());
+    let cols = get_cols(&instructions);
     0
 }
 
