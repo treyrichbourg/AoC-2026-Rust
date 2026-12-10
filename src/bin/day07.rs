@@ -75,6 +75,28 @@ fn part1(input: &str) -> (i64, i64) {
 }
 
 fn part2(input: &str) -> usize {
+    // dfs immediately failed with my part1 solver..
+    // So now iterative dfs walk from starting point with some
+    // loggy boys to figure this out..
+    let instructions = parse_input(input);
+    let mut stack = vec!["X"];
+    let mut seen = std::collections::HashSet::new();
+
+    while let Some(curr) = stack.pop() {
+        if !seen.insert(curr) {
+            continue;
+        }
+        match instructions.get(curr) {
+            None => println!("missing: {}", curr),
+            Some(Instruction::Coord(x, y)) => println!("coord {}: ({}, {})", curr, x, y),
+            Some(Instruction::Offset(a, _, _)) => stack.push(a),
+            Some(Instruction::Midpoint(a, b)) => {
+                stack.push(a);
+                stack.push(b);
+            }
+        }
+    }
+    println!("total reachable from X: {}", seen.len());
     0
 }
 
